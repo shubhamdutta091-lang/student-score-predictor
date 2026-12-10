@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Score &amp; Grade Predictor</title>
+  <link rel="stylesheet" href="/static/styles.css" onerror="this.onerror=null;this.href='styles.css';" />
+</head>
+
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="badge-row">
+            <span class="badge">B.Tech 3rd-Semester AI/ML Project</span>
+            <span class="mode-badge" id="connection-mode">Connecting...</span>
+          </div>
+          <h1>Exam Score &amp; Grade Predictor</h1>
+          <p class="subtitle">
+            Estimate your upcoming exam score and grade from four academic indicators,
+            visualize weak areas, simulate improvements, and receive targeted study advice.
+          </p>
+        </div>
+
+          <div class="hero-right">
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">
+              <span id="theme-icon">🌙</span> <span id="theme-label">Dark Mode</span>
+            </button>
+            <div class="disclaimer-box">
+              <strong>Notice:</strong> Trained on <strong>synthetic data</strong> (<code>seed=42</code>).
+              Predicted scores are statistical estimates, <strong>not guaranteed exam results</strong>.
+            </div>
+          </div>
+        </div>
+  </header>
+
+  <nav class="tabs-bar">
+    <div class="container tabs-inner">
+      <button class="tab-btn active" data-tab="predictor">Score Predictor &amp; Advice</button>
+      <button class="tab-btn" data-tab="evaluation">Model Comparison &amp; Data</button>
+      <button class="tab-btn" data-tab="grading">Editable Grading Scheme</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: PREDICTOR -->
+    <section id="tab-predictor" class="tab-panel active">
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Student Academic Inputs</h2>
+              <p class="card-desc">Use sliders or type exact values, then predict.</p>
+            </div>
+            <div class="preset-group" aria-label="Quick student presets">
+              <button type="button" class="preset-btn" data-preset="strong">Strong</button>
+              <button type="button" class="preset-btn" data-preset="average">Average</button>
+              <button type="button" class="preset-btn" data-preset="weak">Needs Help</button>
+            </div>
+          </div>
+
+          <form id="predict-form" novalidate>
+              <div class="form-stack">
+                <div class="field">
+                  <div class="field-top">
+                    <label for="study_hours">Study Hours (per day)</label>
+                    <span class="range-hint">0 – 16 hrs</span>
+                  </div>
+                  <div class="input-sync">
+                    <input type="range" id="study_hours_range" min="0" max="16" step="0.5" value="4.5" />
+                    <input type="number" id="study_hours" name="study_hours" min="0" max="16" step="0.5" value="4.5"
+                      required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-top">
+                    <label for="previous_exam_score">Previous Exam Score</label>
+                    <span class="range-hint">0 – 100</span>
+                  </div>
+                  <div class="input-sync">
+                    <input type="range" id="previous_exam_score_range" min="0" max="100" step="1" value="68" />
+                    <input type="number" id="previous_exam_score" name="previous_exam_score" min="0" max="100"
+                      step="0.5" value="68" required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-top">
+                    <label for="attendance">Attendance (%)</label>
+                    <span class="range-hint">0 – 100%</span>
+                  </div>
+                  <div class="input-sync">
+                    <input type="range" id="attendance_range" min="0" max="100" step="1" value="82" />
+                    <input type="number" id="attendance" name="attendance" min="0" max="100" step="0.5" value="82"
+                      required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <div class="field-top">
+                    <label for="assignment_score">Assignment Score</label>
+                    <span class="range-hint">0 – 100</span>
+                  </div>
+                  <div class="input-sync">
+                    <input type="range" id="assignment_score_range" min="0" max="100" step="1" value="74" />
+                    <input type="number" id="assignment_score" name="assignment_score" min="0" max="100" step="0.5"
+                      value="74" required />
+                  </div>
+                </div>
+              </div>
+
+              <div id="form-errors" class="alert error hidden"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Predict Exam Score &amp; Grade</button>
+              </div>
+          </form>
+        </div>
+
+        <div class="card" id="result-card">
+          <h2>Prediction Summary</h2>
+          <div id="result-placeholder" class="placeholder">
+            Adjust your inputs and click <strong>Predict Exam Score &amp; Grade</strong>.
+          </div>
+
+          <div id="result-content" class="hidden">
+                <div class="gauge-layout">
+                  <div class="gauge-wrap">
+                    <svg viewBox="0 0 160 160" class="score-gauge" aria-label="Predicted exam score gauge">
+                      <circle cx="80" cy="80" r="64" class="gauge-track"></circle>
+                      <circle cx="80" cy="80" r="64" class="gauge-fill" id="gauge-arc"></circle>
+                    </svg>
+                    <div class="gauge-center">
+                      <span class="gauge-score" id="res-score">--</span>
+                      <span class="gauge-sub">out of 100</span>
+                    </div>
+                  </div>
+
+                    <div class="result-stats">
+                      <div class="stat-box">
+                        <span class="metric-label">Predicted Grade</span>
+                        <span class="grade-badge" id="res-grade">--</span>
+                      </div>
+                      <div class="stat-box">
+                        <span class="metric-label">Active Model</span>
+                        <span class="model-name" id="res-model">--</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="alert info" id="res-disclaimer"></div>
+
+                  <div class="chart-block">
+                    <h3>Position on Active Grading Scale</h3>
+                    <div id="grade-scale-chart" class="grade-scale-bar"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="insights-row" class="grid-two hidden">
+              <div class="card">
+                <h2>Your Inputs vs Recommended Targets</h2>
+                <p class="card-desc">Green bars meet or exceed targets; amber bars need attention; gray bars show targets.</p>
+                <canvas id="profile-chart"></canvas>
+
+                <div class="what-if-box" id="what-if-box">
+                  <h3>What-If Improvement Simulator</h3>
+                  <p class="card-desc">Estimated score gain from small habit improvements:</p>
+                  <div id="what-if-grid" class="what-if-grid"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2>Personalized Study Advice</h2>
+                <p class="card-desc">Actionable recommendations prioritized from your weakest inputs.</p>
+                <div id="advice-list" class="advice-list"></div>
+              </div>
+            </div>
+    </section>
+
+    <!-- TAB 2: MODEL EVALUATION -->
+    <section id="tab-evaluation" class="tab-panel">
+      <div class="card">
+        <h2>Model Comparison (20% Holdout Test Split)</h2>
+        <p class="card-desc">
+          Linear Regression is compared against a Mean Baseline, Decision Tree, and Random Forest
+          on the same 20% test split (imputer and scaler fitted on training data only).
+        </p>
+        <div class="table-wrap">
+          <table id="metrics-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>MAE (Lower is Better)</th>
+                <th>RMSE (Lower is Better)</th>
+                <th>R² (Higher is Better)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="best-model-reason" class="alert success"></div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h2>Actual vs Predicted Scores Plot</h2>
+          <img id="eval-plot" src="/outputs/actual_vs_predicted.png"
+            onerror="this.onerror=null;this.src='../outputs/actual_vs_predicted.png';" alt="Actual vs Predicted Scores"
+            class="plot-img" />
+        </div>
+
+        <div class="card">
+          <h2>Feature Impact &amp; Preprocessing Summary</h2>
+          <p class="card-desc">Standardized Linear Regression weights (impact per 1 SD increase):</p>
+          <div id="feature-weights" class="weights-list"></div>
+          <hr class="divider" />
+          <ul id="cleaning-details" class="summary-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDITABLE GRADING SCHEME -->
+    <section id="tab-grading" class="tab-panel">
+      <div class="card narrow-card">
+        <h2>Editable Grading Scheme</h2>
+        <p class="card-desc">
+          Customize the minimum score thresholds (0–100) for each grade from <strong>O</strong> down to
+          <strong>D</strong>.
+          Scores below D receive <strong>F</strong>.
+        </p>
+
+        <form id="grading-form">
+          <div id="grading-fields" class="grading-grid"></div>
+          <div id="grading-status" class="alert hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Save Grading Scheme</button>
+            <button type="button" id="reset-grading-btn" class="btn-secondary">Reset to Default</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Exam Score &amp; Grade Predictor &bull; Python, scikit-learn, pandas, Matplotlib, FastAPI, HTML/CSS/JS
+    </div>
+  </footer>
+
+  <script src="/static/app.js" onerror="this.onerror=null;this.src='app.js';"></script>
+</body>
+
+</html>

@@ -1,0 +1,75 @@
+{
+  "dataset": {
+    "path": "C:\\Users\\hp\\OneDrive\\student score predictor\\data\\synthetic_student_scores.csv",
+    "is_synthetic": true,
+    "random_seed": 42,
+    "train_rows": 800,
+    "test_rows": 200,
+    "features": [
+      "Study_Hours",
+      "Previous_Exam_Score",
+      "Attendance",
+      "Assignment_Score"
+    ]
+  },
+  "cleaning_report": {
+    "raw_rows": 1005,
+    "duplicates_removed": 5,
+    "dropped_columns": [
+      "Student_ID",
+      "Data_Source",
+      "Grade"
+    ],
+    "missing_values_before_imputation": {
+      "Study_Hours": 3,
+      "Previous_Exam_Score": 3,
+      "Attendance": 3,
+      "Assignment_Score": 3
+    },
+    "out_of_range_fixed": {
+      "Study_Hours": 1,
+      "Previous_Exam_Score": 1,
+      "Attendance": 1,
+      "Assignment_Score": 1,
+      "Exam_Score": 0
+    },
+    "missing_target_rows_dropped": 0,
+    "clean_rows": 1000
+  },
+  "model_comparison": [
+    {
+      "Model": "Mean Baseline",
+      "MAE": 9.7208,
+      "RMSE": 11.9582,
+      "R2": -0.0089
+    },
+    {
+      "Model": "Linear Regression",
+      "MAE": 3.2372,
+      "RMSE": 4.2388,
+      "R2": 0.8732
+    },
+    {
+      "Model": "Decision Tree",
+      "MAE": 4.3042,
+      "RMSE": 5.4814,
+      "R2": 0.788
+    },
+    {
+      "Model": "Random Forest",
+      "MAE": 3.5957,
+      "RMSE": 4.6222,
+      "R2": 0.8493
+    }
+  ],
+  "best_model": "Linear Regression",
+  "selection_reason": "Linear Regression achieved the lowest test RMSE (4.2388), lowest/best MAE (3.2372), and highest R\u00b2 (0.8732) on the 20% holdout test set. It also avoids overfitting and provides transparent, interpretable feature weights suitable for academic feedback.",
+  "linear_regression_standardized_coefficients": {
+    "Study_Hours": 4.9722,
+    "Previous_Exam_Score": 5.8041,
+    "Attendance": 2.0099,
+    "Assignment_Score": 2.7016
+  },
+  "plot_path": "C:\\Users\\hp\\OneDrive\\student score predictor\\outputs\\actual_vs_predicted.png",
+  "model_path": "C:\\Users\\hp\\OneDrive\\student score predictor\\models\\best_model.joblib"
+}
